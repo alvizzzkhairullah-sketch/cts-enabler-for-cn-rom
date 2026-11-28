@@ -1,0 +1,24 @@
+name: build-module
+on: [push, workflow_dispatch]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build overlay APK
+        run: |
+          BT=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
+          PL=$(ls $ANDROID_HOME/platforms | sort -V | tail -1)
+          T=$ANDROID_HOME/build-tools/$BT
+          mkdir -p module/overlay out
+          $T/aapt2 compile --dir overlay-src/res -o out/res.zip
+          $T/aapt2 link -o out/unsigned.apk -I $ANDROID_HOME/platforms/$PL/android.jar \
+            --manifest overlay-src/AndroidManifest.xml out/res.zip
+          $T/zipalign -f 4 out/unsigned.apk out/aligned.apk
+          keytool -genkeypair -keystore out/k.jks -storepass android -keypass android \
+            -alias k -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=cts"
+          $T/apksigner sign --ks out/k.jks --ks-pass pass:android --out module/overlay/CtsCnOverlay.apk out/aligned.apk
+      - name: Zip module
+        run: cd module && zip -r9 ../CTS-Enabler-CN-v2.0.zip . -x '.bootcount'
+      - uses: actions/upload-artifact@v4
+        with: { name: CTS-Enabler-CN, path: CTS-Enabler-CN-v2.0.zip }
