@@ -5,7 +5,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-            - run: unzip -oq CTS-build-kit.zip
+      - name: Extract kit
+        run: unzip -oq CTS-build-kit.zip
       - name: Build overlay APK
         run: |
           BT=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
@@ -22,4 +23,6 @@ jobs:
       - name: Zip module
         run: cd module && zip -r9 ../CTS-Enabler-CN-v2.0.zip . -x '.bootcount'
       - uses: actions/upload-artifact@v4
-        with: { name: CTS-Enabler-CN, path: CTS-Enabler-CN-v2.0.zip }
+        with:
+          name: CTS-Enabler-CN
+          path: CTS-Enabler-CN-v2.0.zip
