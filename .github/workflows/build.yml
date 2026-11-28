@@ -6,7 +6,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Extract kit
-        run: unzip -oq CTS-build-kit.zip
+        run: unzip -oq .github/workflows/CTS-build-kit.zip
       - name: Build overlay APK
         run: |
           BT=$(ls $ANDROID_HOME/build-tools | sort -V | tail -1)
